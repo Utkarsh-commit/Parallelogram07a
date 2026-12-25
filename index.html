@@ -6348,12 +6348,12 @@
     document.body.style.overflow = '';
   }
   // --- FREE GUIDE CLAIM ----------------------
-  function claimFreeFile() {
-    const nameEl  = document.getElementById('freeName');
+  async function claimFreeFile() {
+    const nameEl = document.getElementById('freeName');
     const emailEl = document.getElementById('freeEmail');
-    const btn     = document.getElementById('freeBtn');
-    const name    = nameEl.value.trim();
-    const email   = emailEl.value.trim();
+    const btn = document.getElementById('freeBtn');
+    const name = nameEl.value.trim();
+    const email = emailEl.value.trim();
 
     if (!name) {
       nameEl.classList.add('invalid');
@@ -6369,39 +6369,50 @@
     }
 
     btn.disabled = true;
-    btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite"></span> Sending...';
+    btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite"></span> Saving...';
 
-    submitToFormspree({
-      _subject: 'Free Guide Request - Think Smarter: Mental Models That Win',
-      name: name,
-      email: email,
-      guide: 'Think Smarter: Mental Models That Win',
-      type: 'free_guide_request'
-    }).then(ok => {
+    try {
+      const response = await fetch('/.netlify/functions/send-guide-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          titles: ['Think Smarter: Mental Models That Win'],
+          isFree: true
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.saved !== true) {
+        throw new Error(result.error || 'Your request could not be saved. Please try again.');
+      }
+
+      // Keep Formspree as a secondary notification; the Netlify function above
+      // is responsible for saving the claim to the Admin dashboard.
+      submitToFormspree({
+        _subject: 'Free Guide Request - Think Smarter: Mental Models That Win',
+        name,
+        email,
+        guide: 'Think Smarter: Mental Models That Win',
+        type: 'free_guide_request'
+      });
+
       document.getElementById('freeFormWrap').style.display = 'none';
       document.getElementById('freeEmailConfirm').textContent = email;
       const success = document.getElementById('freeSuccess');
       success.classList.add('show');
-      if (!ok) {
-        const fallback = document.createElement('p');
-        fallback.style.cssText = 'margin-top:14px;font-size:11px;color:rgba(255,255,255,0.25);text-align:center';
-        fallback.innerHTML = 'Issue submitting? Email us at <a href="mailto:parallelogramguides@gmail.com" style="color:var(--gold)">parallelogramguides@gmail.com</a>';
-        success.appendChild(fallback);
-      }
-    });
 
-    // Auto-send the actual guide file straight to the claimant's inbox via Brevo.
-    // Fire-and-forget - the Formspree success screen above doesn't wait on this.
-    fetch('/.netlify/functions/send-guide-email', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        titles: ['Think Smarter: Mental Models That Win'],
-        isFree: true
-      })
-    }).catch(e => console.warn('Free guide auto-email failed (will need manual send):', e));
+      if (result.sent !== true) {
+        const note = document.createElement('p');
+        note.style.cssText = 'margin-top:14px;font-size:11px;color:rgba(255,255,255,0.55);text-align:center';
+        note.textContent = 'Your claim is saved. Email delivery may be delayed; our team can follow up.';
+        success.appendChild(note);
+      }
+    } catch (error) {
+      alert(error.message || 'Could not save your request. Please try again.');
+      btn.disabled = false;
+      btn.textContent = 'Claim Free Guide';
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
