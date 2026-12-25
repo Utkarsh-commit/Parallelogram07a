@@ -439,11 +439,17 @@
         const date = new Date(o.date);
         row.innerHTML = `
           <div class="top">
-            <span class="email">${o.email || 'unknown'}</span>
+            <span class="email"></span>
             <span class="amt">${o.isFree ? '<span class="free-tag">FREE</span>' : '₹' + Math.round(Number(o.total) || 0).toLocaleString('en-IN')}</span>
           </div>
-          <div class="meta">${(o.titles || []).join(', ')} — ${date.toLocaleDateString()} ${date.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div>
+          <div class="meta"></div>
         `;
+        const emailEl = row.querySelector('.email');
+        emailEl.textContent = (o.name ? o.name + ' · ' : '') + (o.email || 'unknown');
+        const metaEl = row.querySelector('.meta');
+        const when = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+        metaEl.textContent = (o.titles || []).join(', ') + ' — ' + when +
+          (o.deliveryStatus ? ' · Email: ' + o.deliveryStatus : '');
         ordersList.appendChild(row);
       });
     }
