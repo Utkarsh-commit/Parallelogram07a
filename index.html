@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="description" content="Ready-made knowledge guides on networking, business, social skills, mindset &amp; more. Built by practitioners. Just ₹249 each - 58% off for a limited time.">
+  <meta name="description" content="Ready-made knowledge guides on networking, business, social skills, mindset &amp; more. Built by practitioners. Just ₹249 each.">
   <link rel="canonical" href="https://parallelogram.co/">
   <meta name="robots" content="index, follow">
   <!-- JSON-LD Structured Data -->
@@ -241,6 +241,14 @@
       transition: background 0.2s, transform 0.15s;
     }
     .btn-primary:hover { background: var(--gold-lt); transform: translateY(-2px); }
+    /* 3D press depth - shared across every gold CTA so clicking feels like pressing a real button */
+    .btn-primary, .buy-now-btn, .plan-btn.pro-btn, .plan-btn.basic-btn, .bundle-card-btn, .coupon-popup-cta {
+      box-shadow: 0 1px 0 rgba(255,255,255,0.35) inset, 0 3px 0 rgba(140,100,30,0.55), 0 8px 16px rgba(0,0,0,0.25);
+    }
+    .btn-primary:active, .buy-now-btn:active, .plan-btn.pro-btn:active, .plan-btn.basic-btn:active, .bundle-card-btn:active, .coupon-popup-cta:active {
+      transform: translateY(2px) !important;
+      box-shadow: 0 0 0 rgba(255,255,255,0.35) inset, 0 1px 0 rgba(140,100,30,0.55), 0 2px 6px rgba(0,0,0,0.3) !important;
+    }
     .btn-ghost {
       font-family: var(--ff-ui); font-size: 12px; font-weight: 600;
       letter-spacing: 0.1em; text-transform: uppercase;
@@ -338,71 +346,43 @@
     }
     .coupon-popup-decline:hover { color: rgba(255,255,255,0.55); }
 
-    /* hero geometric shape */
-    .hero-shape {
-      position: absolute; right: -60px; top: 50%; transform: translateY(-50%);
+    /* hero geometric shape - a real, rotating 3D prism of parallelogram
+       planes (CSS 3D transforms, no library). Two nested stages so the
+       slow auto-spin (keyframes) and the pointer-driven tilt (JS, desktop
+       only) never fight over the same `transform` property. */
+    .hero-3d {
+      position: absolute; right: -40px; top: 50%; transform: translateY(-50%);
       width: 520px; height: 520px; pointer-events: none;
+      perspective: 1400px;
+    }
+    .hero-3d-tilt {
+      width: 100%; height: 100%; transform-style: preserve-3d;
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+    }
+    .hero-3d-spin {
+      width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+      animation: hero3dSpin 26s linear infinite;
+    }
+    @keyframes hero3dSpin {
+      from { transform: rotateY(0deg) rotateX(10deg); }
+      to   { transform: rotateY(360deg) rotateX(10deg); }
+    }
+    .hero-3d-card {
+      position: absolute; inset: 0; margin: auto; display: block;
       clip-path: polygon(20% 0%, 100% 0%, 80% 100%, 0% 100%);
-      background: linear-gradient(135deg, rgba(200,150,62,0.07) 0%, rgba(200,150,62,0.02) 100%);
-      border: 1px solid var(--line);
+      border: 1px solid rgba(200,150,62,0.3);
+      box-shadow: 0 0 60px rgba(200,150,62,0.06);
+      backface-visibility: visible;
     }
-    @media(max-width:900px){ .hero-shape { display: none; } }
-
-    /* countdown */
-    .countdown-wrap {
-      display: flex; align-items: center; gap: 12px; margin-top: 24px;
-    }
-    .countdown-label { font-family: var(--ff-ui); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
-    .countdown-blocks { display: flex; gap: 8px; }
-    .cd-block {
-      text-align: center; min-width: 54px;
-      background: var(--bg2); border: 1px solid var(--line); padding: 8px 10px;
-      clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
-    }
-    .cd-num { display: block; font-family: var(--ff-ui); font-size: 22px; font-weight: 800; color: var(--gold); line-height: 1; }
-    .cd-unit { display: block; font-family: var(--ff-ui); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
-
-    /* ── STATS BAR ───────────────────────────────── */
-    .stats-bar {
-      background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-      padding: 24px 0;
-    }
-    .stats-inner { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 24px; }
-    .stat { text-align: center; }
-    .stat-num {
-      display: block; font-family: var(--ff-head); font-size: 38px; font-weight: 600;
-      color: var(--gold); line-height: 1;
-    }
-    .stat-label {
-      display: block; font-family: var(--ff-ui); font-size: 10px; letter-spacing: 0.15em;
-      text-transform: uppercase; color: var(--muted); margin-top: 4px;
-    }
+    .hero-3d-card.c1 { width: 420px; height: 420px; background: linear-gradient(135deg, rgba(200,150,62,0.17), rgba(200,150,62,0.02)); transform: translateZ(70px); }
+    .hero-3d-card.c2 { width: 380px; height: 380px; background: linear-gradient(135deg, rgba(200,150,62,0.13), rgba(200,150,62,0.02)); transform: rotateY(90deg) translateZ(70px); }
+    .hero-3d-card.c3 { width: 340px; height: 340px; background: linear-gradient(135deg, rgba(200,150,62,0.11), rgba(200,150,62,0.015)); transform: translateZ(-70px); }
+    .hero-3d-card.c4 { width: 300px; height: 300px; background: linear-gradient(135deg, rgba(200,150,62,0.09), rgba(200,150,62,0.015)); transform: rotateY(90deg) translateZ(-70px); }
+    @media(max-width:900px){ .hero-3d { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .hero-3d-spin { animation: none; transform: rotateY(28deg) rotateX(10deg); } }
 
     /* ── SECTION SPACING ─────────────────────────── */
     section { padding: 96px 0; }
-
-    /* ── HOW IT WORKS ────────────────────────────── */
-    .steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 56px; }
-    @media(max-width:768px){ .steps-grid { grid-template-columns: 1fr; gap: 16px; } }
-    .step {
-      background: var(--bg2); padding: 40px 32px;
-      border: 1px solid var(--line); position: relative; overflow: hidden;
-    }
-    .step::before {
-      content: '';
-      position: absolute; top: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      opacity: 0; transition: opacity 0.3s;
-    }
-    .step:hover::before { opacity: 1; }
-    .step-num {
-      font-family: var(--ff-head); font-size: 64px; font-weight: 700;
-      color: rgba(200,150,62,0.12); line-height: 1; margin-bottom: 20px;
-      letter-spacing: -0.03em;
-    }
-    .step-icon { font-size: 28px; margin-bottom: 16px; }
-    .step h3 { font-family: var(--ff-ui); font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
-    .step p { color: var(--muted); font-size: 14px; line-height: 1.7; }
 
     /* ── PRODUCTS ────────────────────────────────── */
     #products { background: var(--bg); }
@@ -544,8 +524,30 @@
     .bundle-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
     .bundle-card-icon {
       font-size: 20px; width: 38px; height: 38px; flex-shrink: 0;
-      background: rgba(200,150,62,0.1); border-radius: 10px;
+      border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── 3D EMBOSSED ICON BADGES ──────────────────────
+       Shared raised-bevel treatment: a highlight along the top edge,
+       a soft inner shadow along the bottom (gives the disc a convex,
+       "pressed outward" feel) and an outer drop shadow that lifts it
+       off the surface. Applied to every icon badge on the site so
+       they read as small 3D objects rather than flat colour chips. */
+    .bundle-card-icon, .cart-item-icon, .how-icon, .picker-card-icon {
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255,222,160,0.4), rgba(200,150,62,0.14) 58%, rgba(200,150,62,0.06) 100%);
+      border: 1px solid rgba(200,150,62,0.22);
+      box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.3),
+        inset 0 -4px 7px rgba(0,0,0,0.32),
+        0 6px 14px rgba(0,0,0,0.32);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .how-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
     }
     .bundle-card-name {
       font-family: var(--ff-head); font-size: 17px; color: var(--white);
@@ -610,14 +612,86 @@
     .product-cover .cover-icon-wrap {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     }
-    .product-cover .cover-icon-wrap svg.pg-icon {
-      width: 46px; height: 46px; filter: drop-shadow(0 0 14px rgba(200,150,62,0.55));
+    /* Raised 3D platform disc behind the guide icon */
+    .product-cover .cover-icon-wrap::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      width: 78px; height: 78px; border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 34% 28%, rgba(255,222,160,0.28), rgba(200,150,62,0.1) 55%, transparent 80%);
+      border: 1px solid rgba(200,150,62,0.18);
+      box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.2),
+        inset 0 -6px 10px rgba(0,0,0,0.3),
+        0 10px 22px rgba(0,0,0,0.35);
+      transition: transform 0.35s ease;
     }
+    .product-card:hover .product-cover .cover-icon-wrap::before { transform: translate(-50%, -50%) scale(1.06) translateY(-2px); }
+    .product-cover .cover-icon-wrap svg.pg-icon {
+      position: absolute; top: 50%; left: 50%;
+      width: 46px; height: 46px; transform: translate(-50%, -50%);
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45)) drop-shadow(0 0 14px rgba(200,150,62,0.55));
+      transition: transform 0.35s ease;
+    }
+    .product-card:hover .product-cover .cover-icon-wrap svg.pg-icon { transform: translate(-50%, -50%) translateY(-2px) scale(1.04); }
     .product-cover .cover-cat-label {
       position: absolute; top: 10px; left: 12px;
       font-family: var(--ff-ui); font-size: 8px; font-weight: 700; letter-spacing: 0.18em;
       text-transform: uppercase; color: var(--gold);
     }
+
+    /* ── Real guide covers ──────────────────────────────────────────
+       A guide gets a cover by adding one line to GUIDE_COVERS (JS).
+       The .has-cover class is added by initGuideCovers(); if the image
+       file is missing it is removed again and the old icon art returns. */
+    .product-cover.has-cover {
+      height: 264px; perspective: 900px;
+      background: radial-gradient(ellipse at 50% 58%, rgba(200,150,62,0.18), #0d0d0d 72%);
+    }
+    .product-cover.has-cover svg.cover-art { opacity: 0.25; }
+    .product-cover.has-cover .cover-icon-wrap { display: none; }
+    .product-cover.has-cover .cover-cat-label { z-index: 2; }
+    .cover-book {
+      --bk-h: 230px;
+      position: absolute; top: 50%; left: 50%;
+      height: var(--bk-h); width: calc(var(--bk-h) * 2 / 3);
+      transform: translate(-50%, -50%) rotateY(-13deg);
+      border-radius: 3px 7px 7px 3px; overflow: hidden; background: #15110a;
+      box-shadow: -8px 12px 26px rgba(0,0,0,0.6), 0 0 0 1px rgba(200,150,62,0.3), 0 0 32px rgba(200,150,62,0.14);
+      transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), box-shadow 0.45s ease;
+    }
+    .cover-book img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s ease; }
+    .cover-book img.loaded { opacity: 1; }
+    /* spine shading + soft gloss so it reads as a physical book */
+    .cover-book::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.5) 0, rgba(255,255,255,0.14) 2.5%, rgba(0,0,0,0) 7%),
+        linear-gradient(115deg, rgba(255,255,255,0.1), rgba(255,255,255,0) 38%);
+    }
+    .product-card:hover .cover-book {
+      transform: translate(-50%, -50%) rotateY(-4deg) translateY(-4px) scale(1.03);
+      box-shadow: -6px 18px 34px rgba(0,0,0,0.65), 0 0 0 1px rgba(200,150,62,0.5), 0 0 40px rgba(200,150,62,0.22);
+    }
+    @media (prefers-reduced-motion: reduce) { .cover-book, .cover-book img { transition: none; } }
+
+    /* small cover thumbnails (picker tiles, cart rows, guide drawer) */
+    .picker-card-icon.has-cover, .cart-item-icon.has-cover {
+      background: #15110a; border: 1px solid rgba(200,150,62,0.3); overflow: hidden; padding: 0;
+      border-radius: 4px 6px 6px 4px;
+      box-shadow: -2px 4px 10px rgba(0,0,0,0.5);
+    }
+    .picker-card-icon.has-cover { width: 40px; height: 60px; }
+    .cart-item-icon.has-cover { width: 36px; height: 54px; }
+    .picker-card-icon.has-cover img, .cart-item-icon.has-cover img, .guide-drawer-cover img {
+      display: block; width: 100%; height: 100%; object-fit: cover;
+    }
+    .guide-drawer-cover {
+      width: 62px; height: 93px; flex-shrink: 0; margin-right: 14px; overflow: hidden;
+      border-radius: 4px 7px 7px 4px; border: 1px solid rgba(200,150,62,0.35); background: #15110a;
+      box-shadow: -3px 6px 16px rgba(0,0,0,0.55), 0 0 18px rgba(200,150,62,0.12);
+    }
+    .guide-drawer-cover[hidden] { display: none; }
 
     .product-cat {
       font-family: var(--ff-ui); font-size: 9px; font-weight: 700;
@@ -810,11 +884,6 @@
     }
     .product-price { display: flex; align-items: baseline; gap: 8px; }
     .price-current { font-family: var(--ff-ui); font-size: 20px; font-weight: 800; color: var(--gold); }
-    .price-old { font-family: var(--ff-body); font-size: 13px; color: var(--muted); text-decoration: line-through; }
-    .price-badge {
-      font-family: var(--ff-ui); font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
-      background: var(--gold); color: #000; padding: 3px 7px;
-    }
     /* ══════════════════════════════════════════
        PREMIUM BUTTON SYSTEM - Netflix × Apple
     ══════════════════════════════════════════ */
@@ -849,12 +918,6 @@
 .add-cart-btn.added { background: rgba(50,160,60,0.2); color: #5fda5f; animation: cartSuccess 0.6s ease; }
 
 @keyframes cartSuccess { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
-    .dl-badge {
-      position: absolute; top: 16px; right: 16px;
-      font-family: var(--ff-ui); font-size: 9px; font-weight: 600; letter-spacing: 0.08em;
-      color: var(--muted); background: var(--bg3); border: 1px solid var(--line);
-      padding: 4px 10px;
-    }
 
     /* recommended badge */
     .rec-badge {
@@ -871,9 +934,6 @@
       0%,100% { box-shadow: 0 0 0 0 rgba(200,150,62,0); }
       50%      { box-shadow: 0 0 12px 3px rgba(200,150,62,0.4); }
     }
-    /* shift dl-badge down when rec-badge present */
-    .product-card.recommended .dl-badge { top: 48px; }
-
     /* ── TEAM ─────────────────────────────────────── */
     #team { background: var(--bg2); }
     .team-grid {
@@ -944,26 +1004,6 @@
 
     /* ── FEEDBACK FORM ───────────────────────────── */
     #testimonials { background: var(--bg); }
-    .feedback-wrap {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 56px;
-    }
-    @media(max-width:700px){ .feedback-wrap { grid-template-columns: 1fr; } }
-    .feedback-info {
-      background: var(--bg2); border: 1px solid var(--line); padding: 40px 36px;
-    }
-    .feedback-info h3 {
-      font-family: var(--ff-head); font-size: 32px; font-weight: 300;
-      margin-bottom: 16px; line-height: 1.2;
-    }
-    .feedback-info p { font-size: 14px; color: var(--muted); line-height: 1.75; margin-bottom: 24px; }
-    .feedback-point {
-      display: flex; align-items: flex-start; gap: 12px;
-      font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.6;
-    }
-    .feedback-point-icon { color: var(--gold); font-size: 16px; flex-shrink: 0; margin-top: 1px; }
-    .feedback-form {
-      background: var(--bg2); border: 1px solid var(--line); padding: 40px 36px;
-    }
     .form-group { margin-bottom: 20px; }
     .form-label {
       display: block; font-family: var(--ff-ui); font-size: 10px; font-weight: 700;
@@ -1118,7 +1158,11 @@
       border-bottom: 1px solid rgba(255,255,255,0.06);
       background: #0a0a0f;
     }
-    .drawer-head-left { display: flex; align-items: center; gap: 10px; }
+    .drawer-head-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .drawer-brand-chip { flex-shrink: 0; }
+    .drawer-title {
+      flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .drawer-brand-chip {
       display: flex; align-items: center; gap: 7px;
       background: rgba(200,150,62,0.1); border: 1px solid rgba(200,150,62,0.2);
@@ -1219,8 +1263,6 @@
     .cart-item:hover { border-color: rgba(200,150,62,0.25); background: rgba(200,150,62,0.04); }
     .cart-item-icon {
       width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
-      background: linear-gradient(135deg, rgba(200,150,62,0.15), rgba(200,150,62,0.05));
-      border: 1px solid rgba(200,150,62,0.15);
       display: flex; align-items: center; justify-content: center; font-size: 20px;
     }
     .cart-item-info { flex: 1; min-width: 0; }
@@ -1228,7 +1270,6 @@
     .cart-item-title { font-family: var(--ff-ui); font-size: 12px; font-weight: 700; color: var(--white); line-height: 1.35; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cart-item-price { display: flex; align-items: center; gap: 6px; }
     .cart-item-price-now { font-family: var(--ff-ui); font-size: 13px; font-weight: 800; color: var(--gold); }
-    .cart-item-price-old { font-size: 11px; color: rgba(255,255,255,0.25); text-decoration: line-through; }
     .cart-item-remove {
       background: none; border: none; cursor: pointer;
       width: 28px; height: 28px; border-radius: 50%;
@@ -1245,17 +1286,6 @@
     .cart-empty-icon { font-size: 44px; margin-bottom: 14px; opacity: 0.4; display: block; }
 
     /* ── SAVINGS & SUMMARY ── */
-    .savings-callout {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; margin: 12px 0 0; border-radius: 10px;
-      background: linear-gradient(90deg, rgba(200,150,62,0.1), rgba(200,150,62,0.04));
-      border: 1px solid rgba(200,150,62,0.2);
-      animation: savingsReveal 0.4s ease 0.1s both;
-    }
-    @keyframes savingsReveal { from{opacity:0;transform:scaleY(0.85)} to{opacity:1;transform:scaleY(1)} }
-    .savings-label { font-family: var(--ff-ui); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
-    .savings-label span { color: var(--gold-lt); display: block; font-size: 9px; margin-top: 2px; opacity: 0.8; }
-    .savings-value { font-family: var(--ff-ui); font-size: 20px; font-weight: 800; color: var(--gold); }
 
     .cart-summary {
       border-radius: 12px; border: 1px solid rgba(255,255,255,0.07);
@@ -1660,10 +1690,6 @@
       font-weight: 300; color: var(--white); line-height: 1.2; margin-bottom: 8px;
     }
     .free-title em { color: var(--gold); font-style: italic; }
-    .free-subtitle {
-      font-size: 14px; color: rgba(255,255,255,0.4); line-height: 1.7; margin-bottom: 32px;
-      max-width: 520px;
-    }
 
     /* Preview bullets */
     .free-preview {
@@ -1685,18 +1711,8 @@
     }
     .free-preview-text { font-size: 12.5px; color: rgba(255,255,255,0.6); line-height: 1.5; }
 
-    /* Form area */
-    .free-form-wrap {
-      border-top: 1px solid rgba(255,255,255,0.07); padding-top: 28px;
-    }
-    .free-form-label {
-      font-family: var(--ff-ui); font-size: 10px; font-weight: 700;
-      letter-spacing: 0.15em; text-transform: uppercase;
-      color: rgba(255,255,255,0.35); margin-bottom: 14px; display: block;
-    }
-    .free-form-row { display: flex; gap: 10px; align-items: stretch; }
     .nav-link-highlight { color: var(--gold) !important; font-weight: 700 !important; }
-    @media(max-width:540px) { .free-form-row { flex-direction: column; } .free-btn { width: 100%; justify-content: center; } }
+    @media(max-width:540px) { .free-btn { width: 100%; justify-content: center; } }
     .free-input {
       flex: 1; padding: 14px 18px; border-radius: 12px;
       background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1);
@@ -1863,66 +1879,6 @@
     .sub-note span { display: flex; align-items: center; gap: 5px; }
     /* ── end subscription styles ── */
 
-    /* ── HORIZONTAL PLANS TABLE ── */
-    .plans-horiz {
-      border-radius: 16px; overflow: hidden;
-      border: 1px solid rgba(200,150,62,0.2);
-      background: rgba(255,255,255,0.02);
-    }
-    .plans-horiz-head {
-      display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr;
-      background: rgba(255,255,255,0.03);
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-      padding: 24px 20px;
-      gap: 10px; align-items: center;
-    }
-    .ph-row {
-      display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr;
-      padding: 14px 20px; gap: 10px; align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-      transition: background 0.15s;
-    }
-    .ph-row:hover { background: rgba(255,255,255,0.02); }
-    .ph-label {
-      font-family: var(--ff-body); font-size: 13px;
-      color: rgba(255,255,255,0.45); line-height: 1.4;
-    }
-    .ph-col {
-      text-align: center; font-family: var(--ff-ui);
-      font-size: 13px; font-weight: 700;
-      color: rgba(255,255,255,0.5);
-    }
-    .ph-col-pro {
-      color: var(--gold);
-      background: rgba(200,150,62,0.04);
-      border-radius: 8px; padding: 4px 6px;
-    }
-    .ph-muted { color: rgba(255,255,255,0.2); font-weight: 400; }
-    .ph-plan-name {
-      font-family: var(--ff-ui); font-size: 13px; font-weight: 800;
-      letter-spacing: 0.12em; text-transform: uppercase;
-      color: rgba(255,255,255,0.6); margin-bottom: 6px; text-align: center;
-    }
-    .ph-price {
-      font-family: var(--ff-ui); font-size: 28px; font-weight: 800;
-      color: var(--white); text-align: center; line-height: 1;
-    }
-    .ph-badge {
-      font-family: var(--ff-ui); font-size: 8px; font-weight: 800;
-      letter-spacing: 0.12em; text-transform: uppercase;
-      background: linear-gradient(90deg, #C8963E, #F0C860);
-      color: #000; padding: 4px 10px; border-radius: 20px;
-      display: inline-block; margin-bottom: 8px;
-    }
-    @media(max-width:600px) {
-      .plans-horiz-head,
-      .ph-row { grid-template-columns: 1.1fr 0.8fr 0.8fr 0.9fr; padding: 12px; gap: 6px; }
-      .ph-price { font-size: 20px; }
-      .ph-label { font-size: 11px; }
-      .ph-col, .ph-col-pro { font-size: 11px; }
-    }
-    /* ── end horizontal plans ── */
-
     /* ── HOW IT WORKS STRIP ── */
     .how-strip {
       display: flex; align-items: center; justify-content: center;
@@ -1939,7 +1895,7 @@
       letter-spacing: 0.1em; color: var(--gold); opacity: 0.5;
       align-self: flex-start; margin-top: 2px;
     }
-    .how-icon { font-size: 22px; flex-shrink: 0; }
+    .how-icon { flex-shrink: 0; }
     .how-title {
       font-family: var(--ff-ui); font-size: 13px; font-weight: 700;
       color: var(--white); margin-bottom: 3px; letter-spacing: 0.02em;
@@ -2099,15 +2055,6 @@
       }
     }
 
-    /* ── SKELETON LOADING ── */
-    .skeleton {
-      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite;
-      border-radius: 6px;
-    }
-    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-
     /* Boost minimum contrast for muted text - WCAG AA requires 4.5:1 */
     .product-preview li,
     .plan-tagline,
@@ -2121,18 +2068,27 @@
     .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    /* ── SUBSCRIPTION GUIDE PICKER ───────────────── */
-    #subPickerDrawer { width: min(460px, 100vw); }
-    @media(min-width:640px)  { #subPickerDrawer { width: min(600px, 94vw); } }
-    @media(min-width:1024px) { #subPickerDrawer { width: min(820px, 90vw); } }
+    /* ── SUBSCRIPTION GUIDE PICKER - full-screen "Select Your Guides" experience ───
+       Scrapped the old side-drawer: this is a dedicated full-screen overlay that
+       slides up from the bottom (not in from the side, like the cart/checkout
+       drawer) so it reads as its own screen, with a dense tile grid instead of a
+       single scrolling list - far more guides visible at once on every size. ── */
+    #subPickerDrawer {
+      width: 100vw; max-width: 100vw; left: 0; right: 0; border-left: none;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+    }
+    #subPickerDrawer.open { transform: translateY(0); }
 
     #subPickerDrawer .drawer-head { padding: 14px 20px 10px; }
 
     .picker-summary-row {
-      display: flex; align-items: center; gap: 7px; padding: 4px 20px 0;
-      font-size: 12px; color: rgba(255,255,255,0.72); line-height: 1.4;
+      display: none; /* value banner removed per request - freed up vertical space for the guide grid */
     }
     .picker-summary-row strong { color: var(--gold-lt); font-weight: 700; }
+    .picker-summary-row span {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
 
     .picker-progress-wrap { padding: 8px 20px 0; }
     .picker-progress-track {
@@ -2160,17 +2116,19 @@
     .picker-search-input:focus { outline: none; border-color: rgba(200,150,62,0.5); }
 
     #pickerList {
-      display: grid; grid-template-columns: 1fr; gap: 12px;
-      padding: 8px 20px 6px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      padding: 10px 16px 6px;
     }
-    @media(min-width:640px) { #pickerList { grid-template-columns: 1fr 1fr; } }
-    @media(min-width:1024px) { #pickerList { grid-template-columns: 1fr 1fr 1fr; } }
+    @media(min-width:480px)  { #pickerList { grid-template-columns: repeat(3, 1fr); } }
+    @media(min-width:768px)  { #pickerList { grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px 24px 6px; } }
+    @media(min-width:1024px) { #pickerList { grid-template-columns: repeat(5, 1fr); } }
+    @media(min-width:1400px) { #pickerList { grid-template-columns: repeat(6, 1fr); } }
 
     .picker-card {
-      position: relative; display: flex; align-items: center; gap: 14px;
-      min-height: 64px; padding: 16px 16px; border-radius: 14px;
+      position: relative; display: flex; flex-direction: column; align-items: flex-start;
+      padding: 12px 10px 10px; border-radius: 14px;
       border: 1.5px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);
-      cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease;
+      cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
       -webkit-tap-highlight-color: transparent;
     }
     .picker-card:hover { border-color: rgba(200,150,62,0.4); background: rgba(255,255,255,0.045); }
@@ -2180,24 +2138,48 @@
     }
     .picker-card.picker-disabled { opacity: 0.38; cursor: not-allowed; }
     .picker-card.picker-disabled:hover { border-color: rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); }
-    .picker-card-body { flex: 1; min-width: 0; }
+    .picker-card-icon {
+      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .picker-card-icon svg { width: 18px; height: 18px; filter: drop-shadow(0 0 6px rgba(200,150,62,0.4)); }
+    .picker-card-body { flex: 1; min-width: 0; width: 100%; }
     .picker-card-top {
-      display: flex; align-items: center; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 6px; margin-bottom: 5px; max-width: calc(100% - 26px);
     }
     .picker-cat-pill {
-      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;
-      color: var(--gold-lt); background: rgba(200,150,62,0.14); padding: 4px 10px; border-radius: 20px;
+      font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;
+      color: var(--gold-lt); background: rgba(200,150,62,0.14); padding: 3px 8px; border-radius: 20px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
+    .picker-card-worth {
+      font-size: 9.5px; font-weight: 600; color: rgba(255,255,255,0.38); white-space: nowrap; flex-shrink: 0;
+      display: none;
+    }
+    @media(min-width:480px) { .picker-card-worth { display: inline; } }
     .picker-check-icon {
-      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
-      border: 2px solid rgba(255,255,255,0.28);
+      position: absolute; top: 8px; right: 8px; margin-top: 0;
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.28); background: rgba(10,10,14,0.5);
       display: flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 700; color: transparent; transition: all 0.18s ease;
+      font-size: 12px; font-weight: 700; color: transparent; transition: all 0.18s ease;
     }
     .picker-card.selected .picker-check-icon { background: var(--gold); border-color: var(--gold); color: #000; }
-    .picker-card-title { font-size: 14.5px; line-height: 1.45; color: var(--white); }
-    .picker-empty { padding: 30px 6px; text-align: center; font-size: 13px; color: rgba(255,255,255,0.45); }
+    .picker-card-title {
+      font-size: 12.5px; line-height: 1.35; color: var(--white); font-weight: 600; padding-right: 22px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .picker-card-teaser {
+      font-size: 11px; line-height: 1.4; color: rgba(255,255,255,0.48); margin-top: 4px;
+      display: none;
+    }
+    @media(min-width:640px) {
+      .picker-card-teaser {
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+    }
+    .picker-card-teaser mark { background: rgba(200,150,62,0.35); color: var(--gold-lt); border-radius: 2px; }
+    .picker-empty { grid-column: 1 / -1; padding: 30px 6px; text-align: center; font-size: 13px; color: rgba(255,255,255,0.45); }
 
     .picker-footer {
       padding: 14px 20px 18px; border-top: 1px solid rgba(255,255,255,0.08); flex-shrink: 0;
@@ -2205,6 +2187,23 @@
     }
     .picker-footer-hint { font-size: 12px; text-align: center; color: rgba(255,255,255,0.5); }
     .picker-footer-hint strong { color: var(--gold-lt); }
+
+    /* Contact fields only appear once the pick is complete, so the list gets maximum room while browsing */
+    .picker-contact-fields {
+      max-height: 0; opacity: 0; overflow: hidden; pointer-events: none;
+      transition: max-height 0.35s ease, opacity 0.25s ease;
+    }
+    .picker-contact-fields.show {
+      max-height: 280px; opacity: 1; pointer-events: auto;
+    }
+
+    /* Single scrollable row instead of wrapping to a second line — reclaims vertical space for the list */
+    #pickerSuggestions {
+      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; margin-bottom: 8px;
+    }
+    #pickerSuggestions::-webkit-scrollbar { display: none; }
+    #pickerSuggestions .search-sugg-label, #pickerSuggestions .sugg-chip { flex-shrink: 0; }
 
     /* ── RESPONSIVE ──────────────────────────────── */
     @media(max-width:600px){
@@ -2522,7 +2521,7 @@
 
     <div class="sale-pill reveal visible" style="margin-bottom:28px; transition-delay:0.1s" onclick="openCouponPopup()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCouponPopup();}" role="button" tabindex="0" aria-label="Show coupon code">
       <span class="sale-dot"></span>
-      ⚡ Limited Offer - 58% Off · Was ₹599 · Now just ₹249
+      ⚡ Every guide, just ₹249
     </div>
 
     <!-- Coupon Popup -->
@@ -2543,7 +2542,16 @@
       <a href="/#free" class="btn-ghost">Get Free Guide ↓</a>
     </div>
   </div>
-  <div class="hero-shape"></div>
+  <div class="hero-3d" aria-hidden="true">
+    <div class="hero-3d-tilt" id="hero3dTilt">
+      <div class="hero-3d-spin">
+        <span class="hero-3d-card c1"></span>
+        <span class="hero-3d-card c2"></span>
+        <span class="hero-3d-card c3"></span>
+        <span class="hero-3d-card c4"></span>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ══════════════ HOW IT WORKS ══════════════ -->
@@ -2678,11 +2686,15 @@
       <div style="display:flex;flex-direction:column;gap:10px">
         <input class="free-input" type="text" id="freeName" placeholder="Your name" aria-label="Your name" autocomplete="name" style="width:100%;box-sizing:border-box">
         <input class="free-input" type="email" id="freeEmail" placeholder="Your email address" aria-label="Email address" autocomplete="email" style="width:100%;box-sizing:border-box">
+        <label class="eu-consent-row" for="freeOptIn" style="margin-bottom:0">
+          <input type="checkbox" id="freeOptIn">
+          <span>Also send me 3 short tip emails over the next 10 days (optional). Unsubscribe any time.</span>
+        </label>
         <button class="free-btn" id="freeBtn" onclick="claimFreeFile()" style="width:100%;justify-content:center;padding:15px">
           📩 &nbsp;Send Me the Guide
         </button>
       </div>
-      <div class="free-privacy" style="margin-top:10px;font-size:10.5px">🔒 No spam. No newsletters. Just the guide.</div>
+      <div class="free-privacy" style="margin-top:10px;font-size:10.5px">🔒 No spam. You only get tip emails if you tick the box above.</div>
     </div>
 
     <!-- Success -->
@@ -2820,119 +2832,7 @@
       <button class="bundle-arrow prev" id="bundlePrev" type="button" aria-label="Previous bundles">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
-      <div class="bundles-scroll" id="bundlesScroll" tabindex="0" style="">
-        <div class="bundle-card">
-          <span class="bundle-card-badge">70% OFF</span>
-          <div class="bundle-card-top">
-            <div class="bundle-card-icon">🤝</div>
-            <div class="bundle-card-name">Networking Bundle</div>
-          </div>
-          <ul class="bundle-card-list"><li>The 35 Networking Hacks That Actually Work</li><li>LinkedIn Growth: The 21-Day Playbook</li></ul>
-          <div class="bundle-card-price-row">
-            <span class="bundle-card-price">₹398</span>
-            <span class="bundle-card-price-old">₹1,198</span>
-          </div>
-          <div class="bundle-card-per">2 guides · ₹199 per guide</div>
-          <button class="bundle-card-btn" data-bundle="networking" data-count="2">Add Bundle</button>
-        </div>
-        <div class="bundle-card">
-          <span class="bundle-card-badge">70% OFF</span>
-          <div class="bundle-card-top">
-            <div class="bundle-card-icon">🚀</div>
-            <div class="bundle-card-name">Business Bundle</div>
-          </div>
-          <ul class="bundle-card-list"><li>Zero to Business: Founder's Starter Guide</li><li>Money Basics: Manage It Before It Manages You</li></ul>
-          <div class="bundle-card-price-row">
-            <span class="bundle-card-price">₹398</span>
-            <span class="bundle-card-price-old">₹1,198</span>
-          </div>
-          <div class="bundle-card-per">2 guides · ₹199 per guide</div>
-          <button class="bundle-card-btn" data-bundle="business" data-count="2">Add Bundle</button>
-        </div>
-        <div class="bundle-card">
-          <span class="bundle-card-badge">70% OFF</span>
-          <div class="bundle-card-top">
-            <div class="bundle-card-icon">💬</div>
-            <div class="bundle-card-name">Social Skills Bundle</div>
-          </div>
-          <ul class="bundle-card-list"><li>The Social Mastery Blueprint</li><li>Build Relationships That Actually Last</li><li>The Art of Communicating Clearly</li><li class="more">+ 1 more</li></ul>
-          <div class="bundle-card-price-row">
-            <span class="bundle-card-price">₹796</span>
-            <span class="bundle-card-price-old">₹2,396</span>
-          </div>
-          <div class="bundle-card-per">4 guides · ₹199 per guide</div>
-          <button class="bundle-card-btn" data-bundle="social" data-count="4">Add Bundle</button>
-        </div>
-        <div class="bundle-card">
-          <span class="bundle-card-badge">70% OFF</span>
-          <div class="bundle-card-top">
-            <div class="bundle-card-icon">🧠</div>
-            <div class="bundle-card-name">Mindset Bundle</div>
-          </div>
-          <ul class="bundle-card-list"><li>The Daily High-Performance System</li><li>Stay Positive When Life Gets Hard</li><li>Own Your Time: The Anti-Busy System</li><li class="more">+ 1 more</li></ul>
-          <div class="bundle-card-price-row">
-            <span class="bundle-card-price">₹796</span>
-            <span class="bundle-card-price-old">₹2,396</span>
-          </div>
-          <div class="bundle-card-per">4 guides · ₹199 per guide</div>
-          <button class="bundle-card-btn" data-bundle="mindset" data-count="4">Add Bundle</button>
-        </div>
-        <div class="bundle-card">
-          <span class="bundle-card-badge">70% OFF</span>
-          <div class="bundle-card-top">
-            <div class="bundle-card-icon">🌿</div>
-            <div class="bundle-card-name">Lifestyle Bundle</div>
-          </div>
-          <ul class="bundle-card-list"><li>Lookmaxxing: The No-BS Appearance Guide</li><li>Break Free: Quit Any Habit for Good</li><li>Smarter Parenting in the Modern World</li><li class="more">+ 1 more</li></ul>
-          <div class="bundle-card-price-row">
-            <span class="bundle-card-price">₹796</span>
-            <span class="bundle-card-price-old">₹2,396</span>
-          </div>
-          <div class="bundle-card-per">4 guides · ₹199 per guide</div>
-          <button class="bundle-card-btn" data-bundle="lifestyle" data-count="4">Add Bundle</button>
-        </div>
-        <div class="bundle-card">
-          <span class="bundle-card-badge">70% OFF</span>
-          <div class="bundle-card-top">
-            <div class="bundle-card-icon">🔬</div>
-            <div class="bundle-card-name">Psychology Bundle</div>
-          </div>
-          <ul class="bundle-card-list"><li>Decode Human Behaviour</li><li>Think Smarter: Mental Models That Win</li></ul>
-          <div class="bundle-card-price-row">
-            <span class="bundle-card-price">₹398</span>
-            <span class="bundle-card-price-old">₹1,198</span>
-          </div>
-          <div class="bundle-card-per">2 guides · ₹199 per guide</div>
-          <button class="bundle-card-btn" data-bundle="psychology" data-count="2">Add Bundle</button>
-        </div>
-        <div class="bundle-card">
-          <span class="bundle-card-badge">70% OFF</span>
-          <div class="bundle-card-top">
-            <div class="bundle-card-icon">🎬</div>
-            <div class="bundle-card-name">Creator Bundle</div>
-          </div>
-          <ul class="bundle-card-list"><li>Start Your YouTube Channel from Zero</li><li>AI Skills That Actually Matter in 2026</li><li>Grow on Social Media Without Going Viral</li></ul>
-          <div class="bundle-card-price-row">
-            <span class="bundle-card-price">₹597</span>
-            <span class="bundle-card-price-old">₹1,797</span>
-          </div>
-          <div class="bundle-card-per">3 guides · ₹199 per guide</div>
-          <button class="bundle-card-btn" data-bundle="creator" data-count="3">Add Bundle</button>
-        </div>
-        <div class="bundle-card">
-          <span class="bundle-card-badge">70% OFF</span>
-          <div class="bundle-card-top">
-            <div class="bundle-card-icon">📚</div>
-            <div class="bundle-card-name">Academics Bundle</div>
-          </div>
-          <ul class="bundle-card-list"><li>Learn Anything 3× Faster</li><li>Score Higher Without Studying More</li></ul>
-          <div class="bundle-card-price-row">
-            <span class="bundle-card-price">₹398</span>
-            <span class="bundle-card-price-old">₹1,198</span>
-          </div>
-          <div class="bundle-card-per">2 guides · ₹199 per guide</div>
-          <button class="bundle-card-btn" data-bundle="academics" data-count="2">Add Bundle</button>
-        </div></div>
+      <div class="bundles-scroll" id="bundlesScroll" tabindex="0"></div>
       <button class="bundle-arrow next" id="bundleNext" type="button" aria-label="Next bundles" disabled="">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
@@ -3004,10 +2904,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="The 35 Networking Hacks That Actually Work" data-cat="Networking">✓ In Cart</button><button class="buy-now-btn" data-title="The 35 Networking Hacks That Actually Work" data-cat="Networking">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="The 35 Networking Hacks That Actually Work" data-cat="Networking">+ Cart</button><button class="buy-now-btn" data-title="The 35 Networking Hacks That Actually Work" data-cat="Networking">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3024,10 +2922,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Zero to Business: Founder's Starter Guide" data-cat="Business Building">✓ In Cart</button><button class="buy-now-btn" data-title="Zero to Business: Founder's Starter Guide" data-cat="Business Building">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Zero to Business: Founder's Starter Guide" data-cat="Business Building">+ Cart</button><button class="buy-now-btn" data-title="Zero to Business: Founder's Starter Guide" data-cat="Business Building">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3044,10 +2940,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="The Social Mastery Blueprint" data-cat="Social Skills">✓ In Cart</button><button class="buy-now-btn" data-title="The Social Mastery Blueprint" data-cat="Social Skills">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="The Social Mastery Blueprint" data-cat="Social Skills">+ Cart</button><button class="buy-now-btn" data-title="The Social Mastery Blueprint" data-cat="Social Skills">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3064,8 +2958,6 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
           <div class="btn-pair"><button class="add-cart-btn" data-title="Lead Without Losing People" data-cat="Team Management">+ Cart</button><button class="buy-now-btn" data-title="Lead Without Losing People" data-cat="Team Management">⚡ Buy Now</button></div>
         </div>
@@ -3084,10 +2976,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="The Daily High-Performance System" data-cat="Mindset">✓ In Cart</button><button class="buy-now-btn" data-title="The Daily High-Performance System" data-cat="Mindset">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="The Daily High-Performance System" data-cat="Mindset">+ Cart</button><button class="buy-now-btn" data-title="The Daily High-Performance System" data-cat="Mindset">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3104,10 +2994,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="LinkedIn Growth: The 21-Day Playbook" data-cat="Networking">✓ In Cart</button><button class="buy-now-btn" data-title="LinkedIn Growth: The 21-Day Playbook" data-cat="Networking">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="LinkedIn Growth: The 21-Day Playbook" data-cat="Networking">+ Cart</button><button class="buy-now-btn" data-title="LinkedIn Growth: The 21-Day Playbook" data-cat="Networking">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3125,8 +3013,6 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
           <div class="btn-pair"><button class="add-cart-btn" data-title="Learn Anything 3× Faster" data-cat="Academics">+ Cart</button><button class="buy-now-btn" data-title="Learn Anything 3× Faster" data-cat="Academics">⚡ Buy Now</button></div>
         </div>
@@ -3145,10 +3031,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Lookmaxxing: The No-BS Appearance Guide" data-cat="Lifestyle">✓ In Cart</button><button class="buy-now-btn" data-title="Lookmaxxing: The No-BS Appearance Guide" data-cat="Lifestyle">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Lookmaxxing: The No-BS Appearance Guide" data-cat="Lifestyle">+ Cart</button><button class="buy-now-btn" data-title="Lookmaxxing: The No-BS Appearance Guide" data-cat="Lifestyle">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3165,10 +3049,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Build Relationships That Actually Last" data-cat="Social Skills">✓ In Cart</button><button class="buy-now-btn" data-title="Build Relationships That Actually Last" data-cat="Social Skills">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Build Relationships That Actually Last" data-cat="Social Skills">+ Cart</button><button class="buy-now-btn" data-title="Build Relationships That Actually Last" data-cat="Social Skills">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3186,8 +3068,6 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
           <div class="btn-pair"><button class="add-cart-btn" data-title="Decode Human Behaviour" data-cat="Psychology">+ Cart</button><button class="buy-now-btn" data-title="Decode Human Behaviour" data-cat="Psychology">⚡ Buy Now</button></div>
         </div>
@@ -3206,8 +3086,6 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
           <div class="btn-pair"><button class="add-cart-btn" data-title="Score Higher Without Studying More" data-cat="Academics">+ Cart</button><button class="buy-now-btn" data-title="Score Higher Without Studying More" data-cat="Academics">⚡ Buy Now</button></div>
         </div>
@@ -3226,8 +3104,6 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
           <div class="btn-pair"><button class="add-cart-btn" data-title="Start Your YouTube Channel from Zero" data-cat="Creator">+ Cart</button><button class="buy-now-btn" data-title="Start Your YouTube Channel from Zero" data-cat="Creator">⚡ Buy Now</button></div>
         </div>
@@ -3246,8 +3122,6 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
           <div class="btn-pair"><button class="add-cart-btn" data-title="AI Skills That Actually Matter in 2026" data-cat="Creator">+ Cart</button><button class="buy-now-btn" data-title="AI Skills That Actually Matter in 2026" data-cat="Creator">⚡ Buy Now</button></div>
         </div>
@@ -3267,10 +3141,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="The Art of Communicating Clearly" data-cat="Social Skills">✓ In Cart</button><button class="buy-now-btn" data-title="The Art of Communicating Clearly" data-cat="Social Skills">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="The Art of Communicating Clearly" data-cat="Social Skills">+ Cart</button><button class="buy-now-btn" data-title="The Art of Communicating Clearly" data-cat="Social Skills">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3287,10 +3159,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Stay Positive When Life Gets Hard" data-cat="Mindset">✓ In Cart</button><button class="buy-now-btn" data-title="Stay Positive When Life Gets Hard" data-cat="Mindset">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Stay Positive When Life Gets Hard" data-cat="Mindset">+ Cart</button><button class="buy-now-btn" data-title="Stay Positive When Life Gets Hard" data-cat="Mindset">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3308,10 +3178,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Break Free: Quit Any Habit for Good" data-cat="Lifestyle">✓ In Cart</button><button class="buy-now-btn" data-title="Break Free: Quit Any Habit for Good" data-cat="Lifestyle">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Break Free: Quit Any Habit for Good" data-cat="Lifestyle">+ Cart</button><button class="buy-now-btn" data-title="Break Free: Quit Any Habit for Good" data-cat="Lifestyle">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3328,10 +3196,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Smarter Parenting in the Modern World" data-cat="Lifestyle">✓ In Cart</button><button class="buy-now-btn" data-title="Smarter Parenting in the Modern World" data-cat="Lifestyle">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Smarter Parenting in the Modern World" data-cat="Lifestyle">+ Cart</button><button class="buy-now-btn" data-title="Smarter Parenting in the Modern World" data-cat="Lifestyle">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3349,8 +3215,6 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
           <div class="btn-pair"><button class="add-cart-btn" data-title="Think Smarter: Mental Models That Win" data-cat="Psychology">+ Cart</button><button class="buy-now-btn" data-title="Think Smarter: Mental Models That Win" data-cat="Psychology">⚡ Buy Now</button></div>
         </div>
@@ -3369,10 +3233,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Eat Smart: Nutrition &amp; Diet Simplified" data-cat="Lifestyle">✓ In Cart</button><button class="buy-now-btn" data-title="Eat Smart: Nutrition &amp; Diet Simplified" data-cat="Lifestyle">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Eat Smart: Nutrition &amp; Diet Simplified" data-cat="Lifestyle">+ Cart</button><button class="buy-now-btn" data-title="Eat Smart: Nutrition &amp; Diet Simplified" data-cat="Lifestyle">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3389,10 +3251,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Money Basics: Manage It Before It Manages You" data-cat="Business">✓ In Cart</button><button class="buy-now-btn" data-title="Money Basics: Manage It Before It Manages You" data-cat="Business">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Money Basics: Manage It Before It Manages You" data-cat="Business">+ Cart</button><button class="buy-now-btn" data-title="Money Basics: Manage It Before It Manages You" data-cat="Business">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3409,10 +3269,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Speak in Public Without Freezing" data-cat="Social Skills">✓ In Cart</button><button class="buy-now-btn" data-title="Speak in Public Without Freezing" data-cat="Social Skills">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Speak in Public Without Freezing" data-cat="Social Skills">+ Cart</button><button class="buy-now-btn" data-title="Speak in Public Without Freezing" data-cat="Social Skills">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3430,10 +3288,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Own Your Time: The Anti-Busy System" data-cat="Mindset">✓ In Cart</button><button class="buy-now-btn" data-title="Own Your Time: The Anti-Busy System" data-cat="Mindset">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Own Your Time: The Anti-Busy System" data-cat="Mindset">+ Cart</button><button class="buy-now-btn" data-title="Own Your Time: The Anti-Busy System" data-cat="Mindset">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3451,10 +3307,8 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
-          <div class="btn-pair"><button class="add-cart-btn added" data-title="Unshakeable Confidence from the Inside Out" data-cat="Mindset">✓ In Cart</button><button class="buy-now-btn" data-title="Unshakeable Confidence from the Inside Out" data-cat="Mindset">⚡ Buy Now</button></div>
+          <div class="btn-pair"><button class="add-cart-btn" data-title="Unshakeable Confidence from the Inside Out" data-cat="Mindset">+ Cart</button><button class="buy-now-btn" data-title="Unshakeable Confidence from the Inside Out" data-cat="Mindset">⚡ Buy Now</button></div>
         </div>
       </div>
 
@@ -3471,8 +3325,6 @@
         <div class="product-footer">
           <div class="product-price">
             <span class="price-current">₹249</span>
-            <span class="price-old">₹599</span>
-            <span class="price-badge">58% OFF</span>
           </div>
           <div class="btn-pair"><button class="add-cart-btn" data-title="Grow on Social Media Without Going Viral" data-cat="Creator">+ Cart</button><button class="buy-now-btn" data-title="Grow on Social Media Without Going Viral" data-cat="Creator">⚡ Buy Now</button></div>
         </div>
@@ -3670,11 +3522,11 @@
 <!-- ══════════════ CTA BANNER ══════════════ -->
 <div class="cta-banner">
   <div class="container" style="position:relative;z-index:1;">
-    <div class="reveal visible"><span class="tag">Limited Time</span></div>
+    <div class="reveal visible"><span class="tag">Ready-Made Guides</span></div>
     <h2 class="reveal visible" style="margin-top:16px;transition-delay:0.1s">
-      58% off ends <em style="font-style:italic;color:var(--gold)">soon.</em>
+      Every guide, just <em style="font-style:italic;color:var(--gold)">₹249.</em>
     </h2>
-    <p class="reveal visible" style="transition-delay:0.15s">Every guide is ₹249 now. It goes back to ₹599 when the sale ends. Don't wait.</p>
+    <p class="reveal visible" style="transition-delay:0.15s">Built by practitioners. Delivered to your inbox in under 60 seconds.</p>
     <a href="/#products" class="btn-primary reveal visible" style="transition-delay:0.2s">Get Guides for ₹249 →</a>
   </div>
 </div>
@@ -3741,7 +3593,7 @@
           How often do new guides drop?
           <span class="faq-icon">+</span>
         </div>
-        <div class="faq-a">We add new guides every week. Email us or follow us to get notified when new categories and guides go live. The 58% off price applies to all new drops during the sale period.</div>
+        <div class="faq-a">We add new guides every week. Email us or follow us to get notified when new categories and guides go live - all guides are priced at ₹249.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q" onclick="toggleFaq(this)">
@@ -3791,7 +3643,7 @@
     </div>
     <div class="footer-bottom">
       <p class="footer-copy">© 2026 <span>PARALLELOGRAM</span>. Built to deliver value.</p>
-      <p class="footer-copy" style="color:var(--gold-dk); font-size:11px;">All guides - ₹249 each · 58% off limited period</p>
+      <p class="footer-copy" style="color:var(--gold-dk); font-size:11px;">All guides - ₹249 each</p>
       <p class="footer-copy" style="font-size:10px;margin-top:8px;opacity:0.5"><a href="/terms#refunds" style="color:inherit;text-decoration:underline">Refund Policy</a> &nbsp;·&nbsp; <a href="/privacy" style="color:inherit;text-decoration:underline">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms" style="color:inherit;text-decoration:underline">Terms of Service</a> &nbsp;·&nbsp; <a href="/copyright" style="color:inherit;text-decoration:underline">Copyright</a></p>
     </div>
   </div>
@@ -3849,208 +3701,10 @@
 
     <!-- ── STEP 1: CART ── -->
     <div class="step-panel active" id="step1">
-      <div id="cartItems">
-        <div class="cart-item" style="animation-delay:0s">
-          <div class="cart-item-icon">🚀</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Business Building</div>
-            <div class="cart-item-title" title="Zero to Business: Founder's Starter Guide">Zero to Business: Founder's Starter Guide</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(0)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.05s">
-          <div class="cart-item-icon">🤝</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Networking</div>
-            <div class="cart-item-title" title="The 35 Networking Hacks That Actually Work">The 35 Networking Hacks That Actually Work</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(1)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.1s">
-          <div class="cart-item-icon">🤝</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Networking</div>
-            <div class="cart-item-title" title="LinkedIn Growth: The 21-Day Playbook">LinkedIn Growth: The 21-Day Playbook</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(2)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.15000000000000002s">
-          <div class="cart-item-icon">🚀</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Business</div>
-            <div class="cart-item-title" title="Money Basics: Manage It Before It Manages You">Money Basics: Manage It Before It Manages You</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(3)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.2s">
-          <div class="cart-item-icon">💬</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Social Skills</div>
-            <div class="cart-item-title" title="The Social Mastery Blueprint">The Social Mastery Blueprint</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(4)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.25s">
-          <div class="cart-item-icon">💬</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Social Skills</div>
-            <div class="cart-item-title" title="Build Relationships That Actually Last">Build Relationships That Actually Last</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(5)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.30000000000000004s">
-          <div class="cart-item-icon">💬</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Social Skills</div>
-            <div class="cart-item-title" title="The Art of Communicating Clearly">The Art of Communicating Clearly</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(6)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.35000000000000003s">
-          <div class="cart-item-icon">💬</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Social Skills</div>
-            <div class="cart-item-title" title="Speak in Public Without Freezing">Speak in Public Without Freezing</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(7)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.4s">
-          <div class="cart-item-icon">🧠</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Mindset</div>
-            <div class="cart-item-title" title="The Daily High-Performance System">The Daily High-Performance System</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(8)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.45s">
-          <div class="cart-item-icon">🧠</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Mindset</div>
-            <div class="cart-item-title" title="Stay Positive When Life Gets Hard">Stay Positive When Life Gets Hard</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(9)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.5s">
-          <div class="cart-item-icon">🧠</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Mindset</div>
-            <div class="cart-item-title" title="Own Your Time: The Anti-Busy System">Own Your Time: The Anti-Busy System</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(10)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.55s">
-          <div class="cart-item-icon">🧠</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Mindset</div>
-            <div class="cart-item-title" title="Unshakeable Confidence from the Inside Out">Unshakeable Confidence from the Inside Out</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(11)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.6000000000000001s">
-          <div class="cart-item-icon">🌿</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Lifestyle</div>
-            <div class="cart-item-title" title="Lookmaxxing: The No-BS Appearance Guide">Lookmaxxing: The No-BS Appearance Guide</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(12)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.65s">
-          <div class="cart-item-icon">🌿</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Lifestyle</div>
-            <div class="cart-item-title" title="Break Free: Quit Any Habit for Good">Break Free: Quit Any Habit for Good</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(13)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.7000000000000001s">
-          <div class="cart-item-icon">🌿</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Lifestyle</div>
-            <div class="cart-item-title" title="Smarter Parenting in the Modern World">Smarter Parenting in the Modern World</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(14)" title="Remove">X</button>
-        </div>
-        <div class="cart-item" style="animation-delay:0.75s">
-          <div class="cart-item-icon">🌿</div>
-          <div class="cart-item-info">
-            <div class="cart-item-cat">Lifestyle</div>
-            <div class="cart-item-title" title="Eat Smart: Nutrition &amp; Diet Simplified">Eat Smart: Nutrition &amp; Diet Simplified</div>
-            <div class="cart-item-price">
-              <span class="cart-item-price-now">₹199</span>
-              <span class="cart-item-price-old">₹599</span>
-            </div>
-          </div>
-          <button class="cart-item-remove" onclick="removeFromCart(15)" title="Remove">X</button>
-        </div></div>
+      <div id="cartItems"></div>
       <div id="cartSummaryWrap" style="display: block;">
-        <div class="savings-callout" id="savingsCallout">
-          <div class="savings-label">You're saving<span>58% discount applied</span></div>
-          <div class="savings-value" id="savingsAmt">₹0</div>
-        </div>
         <div class="cart-summary">
           <div class="cart-sum-row"><span>Guides selected</span><span id="sumCount">16 guides</span></div>
-          <div class="cart-sum-row"><span>Original price</span><span id="sumOriginal">₹0</span></div>
-          <div class="cart-sum-row" style="color:rgba(200,200,100,0.7)"><span>58% off discount</span><span id="sumDiscount">-₹0</span></div>
           <div class="cart-sum-row" id="sumCouponRow" style="display:none; color:var(--gold-lt)"><span id="sumCouponLabel">Coupon</span><span id="sumCouponAmt">−₹0</span></div>
           <div class="cart-sum-total">
             <span>Total Today</span>
@@ -4089,9 +3743,13 @@
           📩 Guides will arrive at: <strong id="emailPillText">—</strong>
         </div>
       </div>
+      <label class="eu-consent-row" for="buyerOptIn" style="margin-bottom:12px">
+        <input type="checkbox" id="buyerOptIn">
+        <span>Also send me 3 short tip emails over the next 10 days (optional). Unsubscribe any time.</span>
+      </label>
       <div class="privacy-note">
         <span class="privacy-note-icon">🔒</span>
-        <span>We never sell your data. No spam, no newsletters unless you ask. Your email is only used to send your guides.</span>
+        <span>We never sell your data. No spam - you only get tip emails if you tick the box above. Otherwise your email is only used to send your guides.</span>
       </div>
     </div>
 
@@ -4102,7 +3760,7 @@
       <div class="order-recap-bar" id="orderRecapBar">
         <div class="recap-files">
           <strong id="recapTitle">16 guides selected</strong>
-          <span id="recapDesc">16 guides . was ₹0</span>
+          <span id="recapDesc">16 guides</span>
         </div>
         <div class="recap-total">
           <div class="recap-total-num" id="recapTotal">₹0</div>
@@ -4342,6 +4000,21 @@
   // Placeholder until a real Stripe (or other) subscription checkout link is set up.
   // Until you replace this, subscription requests fall back to the interest-email flow below.
   const STRIPE_LINK = 'https://buy.stripe.com/YOUR_STRIPE_LINK';
+  // ===== EMAIL LIST (opt-in only) =====
+  // Sends an address to the Make "Sign-up + welcome email" scenario. Called ONLY when the visitor
+  // ticked the opt-in box. Fire-and-forget: no-cors + a form-encoded body means no preflight and
+  // no blocking, and a failure never affects the guide delivery or checkout.
+  const EMAIL_LIST_WEBHOOK = 'https://hook.eu1.make.com/1o82eowqd7bxncqoi28z2kev9rpihglp';
+  function joinEmailList(email, source) {
+    try {
+      email = String(email || '').trim();
+      if (!email || email.indexOf('@') < 1 || email.indexOf('.') < 0) return;
+      fetch(EMAIL_LIST_WEBHOOK, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ email: email, source: source, consent: '1' })
+      }).catch(function () {});
+    } catch (e) {}
+  }
   async function submitToFormspree(data) {
     try {
       const res = await fetch(FORMSPREE, {
@@ -4475,7 +4148,7 @@
       const count = cards.length;
       if (count < 2) return ''; // skip categories with too few guides to bundle
       const price = count * rsUnit(BUNDLE_PRICE_PER_GUIDE);
-      const oldPrice = count * rsUnit(10);
+      const oldPrice = count * rsUnit(4); // real per-guide price (₹249) if bought separately - genuine comparison, not an inflated reference
       const pct = Math.round((1 - price / oldPrice) * 100);
 
       const titles = Array.from(cards).map(c => c.querySelector('.product-title')?.textContent || '');
@@ -4501,6 +4174,7 @@
         </div>`;
     }).join('');
     wrap.innerHTML = html;
+    wrap.querySelectorAll('.bundle-card').forEach(c => attachTilt(c, { maxDeg: 6, lift: -3 }));
   }
 
   // ─── BUNDLE SLIDER ─────────────────────────
@@ -4777,13 +4451,14 @@
     } else {
       itemsEl.innerHTML = cart.map((item, i) => `
         <div class="cart-item" style="animation-delay:${i*0.05}s">
-          <div class="cart-item-icon">${item.icon}</div>
+          ${coverFor(item.title)
+            ? `<div class="cart-item-icon has-cover" data-fallback="${escapeHtml(item.icon || '')}">${coverImgHtml(item.title)}</div>`
+            : `<div class="cart-item-icon">${item.icon}</div>`}
           <div class="cart-item-info">
             <div class="cart-item-cat">${item.cat}</div>
             <div class="cart-item-title" title="${item.title}">${item.title}</div>
             <div class="cart-item-price">
               <span class="cart-item-price-now">${rs(rsUnit(item.price))}</span>
-              <span class="cart-item-price-old">${rs(rsUnit(10))}</span>
             </div>
           </div>
           <button class="cart-item-remove" onclick="removeFromCart(${i})" title="Remove">X</button>
@@ -4793,14 +4468,10 @@
 
     // Totals
     const subtotal = rsSubtotal();
-    const original = count * rsUnit(10);
     const couponOff = rsCoupon(subtotal);
     const total = subtotal - couponOff;
-    const saved = original - total;
 
     document.getElementById('sumCount').textContent = count + ' guide' + (count > 1 ? 's' : '');
-    document.getElementById('sumOriginal').textContent = rs(original);
-    document.getElementById('sumDiscount').textContent = '-' + rs(original - subtotal);
 
     const couponRow = document.getElementById('sumCouponRow');
     if (appliedCoupon && couponOff > 0) {
@@ -4821,16 +4492,12 @@
       totalEl.classList.add('pop');
     }
 
-    // Savings callout
-    const savingsEl = document.getElementById('savingsAmt');
-    if (savingsEl) savingsEl.textContent = rs(saved);
-
     // Recap bar (step 3)
     const recapTitle = document.getElementById('recapTitle');
     const recapDesc = document.getElementById('recapDesc');
     const recapTotal = document.getElementById('recapTotal');
     if (recapTitle) recapTitle.textContent = count === 1 ? cart[0].title.substring(0,28) + (cart[0].title.length > 28 ? '...' : '') : count + ' guides selected';
-    if (recapDesc) recapDesc.textContent = count + ' guide' + (count > 1 ? 's' : '') + ' . was ' + rs(original);
+    if (recapDesc) recapDesc.textContent = count + ' guide' + (count > 1 ? 's' : '');
     if (recapTotal) recapTotal.textContent = rs(total);
 
     // Main button
@@ -4988,6 +4655,8 @@
         emailEl.addEventListener('input', () => emailEl.classList.remove('invalid'), { once: true });
         return;
       }
+      const buyerOptIn = document.getElementById('buyerOptIn');
+      if (buyerOptIn && buyerOptIn.checked) joinEmailList(email, 'checkout');
       btn.classList.add('loading');
       setTimeout(() => { btn.classList.remove('loading'); currentStep = 3; renderStep(); updateCartUI(); }, 420);
 
@@ -5229,9 +4898,15 @@
       if (!title || seen.has(title)) return;
       seen.add(title);
       const card = btn.closest('.product-card');
-      const bullets = card ? [...card.querySelectorAll('.product-preview li')].map(li => li.textContent).join(' ') : '';
+      const bulletEls = card ? [...card.querySelectorAll('.product-preview li')] : [];
+      const bullets = bulletEls.map(li => li.textContent).join(' ');
       const cat = btn.dataset.cat || '';
-      guides.push({ title, cat, tl: title.toLowerCase(), cl: cat.toLowerCase(), bl: bullets.toLowerCase() });
+      const iconSvg = card ? card.querySelector('.cover-icon-wrap svg.pg-icon') : null;
+      guides.push({
+        title, cat, tl: title.toLowerCase(), cl: cat.toLowerCase(), bl: bullets.toLowerCase(),
+        icon: iconSvg ? iconSvg.outerHTML : '',
+        teaser: bulletEls[0] ? bulletEls[0].textContent.trim() : ''
+      });
     });
     return guides;
   }
@@ -5243,7 +4918,7 @@
     const planPrice = plan === 'pro' ? (isAnnual ? 1399 : 1749) : (isAnnual ? 899 : 1149);
     const exclusives = plan === 'pro' ? 4 : 2;
 
-    document.getElementById('pickerTitle').textContent = (plan === 'pro' ? 'Pro' : 'Basic') + ' - Pick Your Guides';
+    document.getElementById('pickerTitle').textContent = (plan === 'pro' ? 'Pro' : 'Basic') + ' · Pick ' + max;
     document.getElementById('pickerVaultValue').textContent = (max * rsUnit(GUIDE_LIST_PRICE)).toLocaleString('en-IN');
     document.getElementById('pickerPlanPrice').textContent = planPrice.toLocaleString('en-IN');
     document.getElementById('pickerExclusiveCount').textContent = exclusives;
@@ -5348,14 +5023,20 @@
       return;
     }
 
+    const worth = rs(rsUnit(GUIDE_LIST_PRICE));
+
     list.innerHTML = guides.map((g, i) => {
       const selected = subPicker.selected.includes(g.title);
       const disabled = atMax && !selected;
       return '<label class="picker-card' + (selected ? ' selected' : '') + (disabled ? ' picker-disabled' : '') + '">'
         + '<input type="checkbox" class="picker-check" data-idx="' + i + '" hidden ' + (selected ? 'checked' : '') + (disabled ? ' disabled' : '') + '>'
+        + (coverFor(g.title)
+            ? '<div class="picker-card-icon has-cover" data-fallback="' + escapeHtml(g.icon) + '">' + coverImgHtml(g.title) + '</div>'
+            : '<div class="picker-card-icon">' + g.icon + '</div>')
         + '<div class="picker-card-body">'
-        + '<div class="picker-card-top"><span class="picker-cat-pill">' + escapeHtml(g.cat) + '</span></div>'
+        + '<div class="picker-card-top"><span class="picker-cat-pill">' + escapeHtml(g.cat) + '</span><span class="picker-card-worth">' + worth + ' value</span></div>'
         + '<div class="picker-card-title">' + hl(g.title) + '</div>'
+        + (g.teaser ? '<div class="picker-card-teaser">' + hl(g.teaser) + '</div>' : '')
         + '</div>'
         + '<span class="picker-check-icon">✓</span>'
         + '</label>';
@@ -5396,6 +5077,16 @@
 
     // Exactly `max` guides required - not less, not more.
     document.getElementById('pickerContinueBtn').disabled = count !== max;
+
+    // Contact fields only reveal once the pick is complete, so the list keeps maximum room while browsing.
+    const contact = document.getElementById('pickerContactFields');
+    if (contact) contact.classList.toggle('show', count === max);
+    const footerHint = document.getElementById('pickerFooterHint');
+    if (footerHint) {
+      footerHint.textContent = count === max
+        ? "You're all set — add your email below to get your payment link."
+        : 'Select exactly ' + max + ' guides to unlock your plan.';
+    }
   }
 
   function continueSubCheckout() {
@@ -6281,6 +5972,11 @@
     guideDrawerData = { title, cat, bullets };
     document.getElementById('guideDrawerTitle').textContent = title;
     document.getElementById('guideDrawerCat').textContent = cat;
+    const dCover = document.getElementById('guideDrawerCover');
+    if (dCover) {
+      dCover.innerHTML = coverImgHtml(title);
+      dCover.hidden = !dCover.innerHTML;
+    }
     const ul = document.getElementById('guideAllBullets');
     ul.innerHTML = bullets.map(b => '<li>' + b + '</li>').join('');
     renderSneakPeek(title);
@@ -6322,6 +6018,8 @@
         openGuideDrawer(title, cat, bullets);
       });
 
+      // The page source already contains a static copy of this button - drop it so only one shows
+      card.querySelectorAll('.peek-more-btn').forEach(b => b.remove());
       // Add peek-more button only if more than 3 bullets
       if (allLi.length <= 3) return;
       const btn = document.createElement('button');
@@ -6348,12 +6046,12 @@
     document.body.style.overflow = '';
   }
   // --- FREE GUIDE CLAIM ----------------------
-  async function claimFreeFile() {
-    const nameEl = document.getElementById('freeName');
+  function claimFreeFile() {
+    const nameEl  = document.getElementById('freeName');
     const emailEl = document.getElementById('freeEmail');
-    const btn = document.getElementById('freeBtn');
-    const name = nameEl.value.trim();
-    const email = emailEl.value.trim();
+    const btn     = document.getElementById('freeBtn');
+    const name    = nameEl.value.trim();
+    const email   = emailEl.value.trim();
 
     if (!name) {
       nameEl.classList.add('invalid');
@@ -6369,54 +6067,150 @@
     }
 
     btn.disabled = true;
-    btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite"></span> Saving...';
+    btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite"></span> Sending...';
 
-    try {
-      const response = await fetch('/.netlify/functions/send-guide-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          titles: ['Think Smarter: Mental Models That Win'],
-          isFree: true
-        })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.saved !== true) {
-        throw new Error(result.error || 'Your request could not be saved. Please try again.');
-      }
+    const optIn = document.getElementById('freeOptIn');
+    if (optIn && optIn.checked) joinEmailList(email, 'free-guide');
 
-      // Keep Formspree as a secondary notification; the Netlify function above
-      // is responsible for saving the claim to the Admin dashboard.
-      submitToFormspree({
-        _subject: 'Free Guide Request - Think Smarter: Mental Models That Win',
-        name,
-        email,
-        guide: 'Think Smarter: Mental Models That Win',
-        type: 'free_guide_request'
-      });
-
+    submitToFormspree({
+      _subject: 'Free Guide Request - Think Smarter: Mental Models That Win',
+      name: name,
+      email: email,
+      guide: 'Think Smarter: Mental Models That Win',
+      type: 'free_guide_request'
+    }).then(ok => {
       document.getElementById('freeFormWrap').style.display = 'none';
       document.getElementById('freeEmailConfirm').textContent = email;
       const success = document.getElementById('freeSuccess');
       success.classList.add('show');
-
-      if (result.sent !== true) {
-        const note = document.createElement('p');
-        note.style.cssText = 'margin-top:14px;font-size:11px;color:rgba(255,255,255,0.55);text-align:center';
-        note.textContent = 'Your claim is saved. Email delivery may be delayed; our team can follow up.';
-        success.appendChild(note);
+      if (!ok) {
+        const fallback = document.createElement('p');
+        fallback.style.cssText = 'margin-top:14px;font-size:11px;color:rgba(255,255,255,0.25);text-align:center';
+        fallback.innerHTML = 'Issue submitting? Email us at <a href="mailto:parallelogramguides@gmail.com" style="color:var(--gold)">parallelogramguides@gmail.com</a>';
+        success.appendChild(fallback);
       }
-    } catch (error) {
-      alert(error.message || 'Could not save your request. Please try again.');
-      btn.disabled = false;
-      btn.textContent = 'Claim Free Guide';
+    });
+
+    // Auto-send the actual guide file straight to the claimant's inbox via Brevo.
+    // Fire-and-forget - the Formspree success screen above doesn't wait on this.
+    fetch('/.netlify/functions/send-guide-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        titles: ['Think Smarter: Mental Models That Win'],
+        isFree: true
+      })
+    }).catch(e => console.warn('Free guide auto-email failed (will need manual send):', e));
+  }
+
+  // ─── GUIDE COVERS ─────────────────────────
+  // Exact guide title -> cover image file (uploaded next to index.html).
+  // To give another guide a cover: upload its image, then add one line here.
+  const GUIDE_COVERS = {
+    'The Daily High-Performance System':            'cover-daily-high-performance.webp',
+    'Lookmaxxing: The No-BS Appearance Guide':      'cover-lookmaxxing.webp',
+    'Build Relationships That Actually Last':       'cover-build-relationships.webp',
+    'Learn Anything 3× Faster':                     'cover-learn-3x-faster.webp',
+    'Score Higher Without Studying More':           'cover-score-higher.webp',
+    'Decode Human Behaviour':                       'cover-decode-human-behaviour.webp',
+    'Start Your YouTube Channel from Zero':         'cover-youtube-from-zero.webp',
+    'AI Skills That Actually Matter in 2026':       'cover-ai-skills-2026.webp',
+    'The Art of Communicating Clearly':             'cover-communicating-clearly.webp',
+    'Break Free: Quit Any Habit for Good':          'cover-break-the-habit.webp',
+    'Stay Positive When Life Gets Hard':            'cover-stay-positive.webp',
+    'Smarter Parenting in the Modern World':        'cover-smarter-parenting.webp',
+    'Money Basics: Manage It Before It Manages You':'cover-money-basics.webp',
+    'Unshakeable Confidence from the Inside Out':   'cover-unshakeable-confidence.webp',
+    'Own Your Time: The Anti-Busy System':          'cover-own-your-time.webp',
+    'Speak in Public Without Freezing':             'cover-speak-in-public.webp',
+    'Grow on Social Media Without Going Viral':     'cover-grow-on-social.webp'
+  };
+  // Cover files that failed to load (not uploaded yet) - every spot falls back to the icon.
+  const BROKEN_COVERS = new Set();
+  function coverFor(title) {
+    const f = GUIDE_COVERS[title];
+    return (f && !BROKEN_COVERS.has(f)) ? f : '';
+  }
+  function coverImgHtml(title) {
+    const f = coverFor(title);
+    return f ? '<img src="' + f + '" alt="' + escapeHtml(title) + ' cover" loading="lazy" decoding="async" onerror="coverFailed(this)">' : '';
+  }
+  // Image missing -> remember it and put the original icon back where it was.
+  function coverFailed(img) {
+    const f = (img.getAttribute('src') || '');
+    BROKEN_COVERS.add(f);
+    const book = img.closest('.cover-book');
+    if (book) {
+      const cover = book.closest('.product-cover');
+      book.remove();
+      if (cover && !cover.querySelector('.cover-book')) cover.classList.remove('has-cover');
+      return;
     }
+    const holder = img.closest('.picker-card-icon, .cart-item-icon');
+    if (holder) { holder.classList.remove('has-cover'); holder.innerHTML = holder.dataset.fallback || ''; return; }
+    const dc = img.closest('.guide-drawer-cover');
+    if (dc) dc.hidden = true;
+  }
+  function initGuideCovers() {
+    document.querySelectorAll('.product-card').forEach(card => {
+      const btn = card.querySelector('.buy-now-btn[data-title]');
+      const cover = card.querySelector('.product-cover');
+      if (!btn || !cover || cover.querySelector('.cover-book')) return;
+      const title = btn.dataset.title;
+      if (!coverFor(title)) return;
+      const book = document.createElement('span');
+      book.className = 'cover-book';
+      book.innerHTML = coverImgHtml(title);
+      const img = book.querySelector('img');
+      img.addEventListener('load', () => img.classList.add('loaded'));
+      if (img.complete && img.naturalWidth) img.classList.add('loaded');
+      cover.appendChild(book);
+      cover.classList.add('has-cover');   // reserve the taller cover area right away (no layout jump)
+    });
+  }
+
+  // ─── 3D DEPTH EFFECTS ───────────────────────
+  // Pointer-driven tilt on cards/hero, desktop (fine pointer + hover) only -
+  // on touch devices this is skipped entirely so nothing fights with scrolling.
+  const CAN_HOVER = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function attachTilt(el, opts) {
+    if (!CAN_HOVER || REDUCE_MOTION || !el) return;
+    const maxDeg = (opts && opts.maxDeg) || 8;
+    const lift = (opts && opts.lift != null) ? opts.lift : -4;
+    el.addEventListener('mousemove', (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = 'perspective(700px) rotateY(' + (px * maxDeg).toFixed(2) + 'deg) rotateX(' + (-py * maxDeg).toFixed(2) + 'deg) translateY(' + lift + 'px)';
+    });
+    el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+  }
+
+  function initTiltCards() {
+    if (!CAN_HOVER || REDUCE_MOTION) return;
+    document.querySelectorAll('.product-card').forEach(c => attachTilt(c, { maxDeg: 7, lift: -4 }));
+  }
+
+  function initHeroTilt() {
+    const tiltEl = document.getElementById('hero3dTilt');
+    const hero = document.querySelector('.hero');
+    if (!tiltEl || !hero || !CAN_HOVER || REDUCE_MOTION) return;
+    hero.addEventListener('mousemove', (e) => {
+      const r = hero.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      tiltEl.style.transform = 'rotateY(' + (px * 20).toFixed(2) + 'deg) rotateX(' + (-py * 20).toFixed(2) + 'deg)';
+    });
+    hero.addEventListener('mouseleave', () => { tiltEl.style.transform = ''; });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     setupFloatingInputs();
+    initGuideCovers();
     initPeekMoreButtons();
     initStickyBar();
     initLoadMoreBtn();
@@ -6425,6 +6219,8 @@
     renderBundles();
     initBundleSlider();
     setSubToggle(false);
+    initTiltCards();
+    initHeroTilt();
     document.querySelectorAll('.nav-links a').forEach(link => {
       link.addEventListener('click', () => setNavOpen(false));
     });
@@ -6477,6 +6273,7 @@
   <div class="guide-drawer-body">
     <!-- Header -->
     <div class="guide-drawer-meta">
+      <div class="guide-drawer-cover" id="guideDrawerCover" hidden></div>
       <div style="flex:1">
         <div class="guide-drawer-cat-tag" id="guideDrawerCat">Networking</div>
         <div class="guide-drawer-name" id="guideDrawerTitle">The 35 Networking Hacks That Actually Work</div>
@@ -6501,8 +6298,6 @@
       <div>
         <div class="guide-drawer-price-left">
           <span class="price-current">₹249</span>
-          <span class="price-old">₹599</span>
-          <span class="price-badge">58% OFF</span>
         </div>
         <div class="guide-drawer-sub">Delivered to your inbox in under 60 seconds.</div>
       </div>
@@ -6590,7 +6385,7 @@
           How often do new guides drop?
           <span class="faq-icon">+</span>
         </div>
-        <div class="faq-a">We add new guides every week. Email us or follow us to get notified when new categories and guides go live. The 58% off price applies to all new drops during the sale period.</div>
+        <div class="faq-a">We add new guides every week. Email us or follow us to get notified when new categories and guides go live - all guides are priced at ₹249.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q" onclick="toggleFaq(this)">
@@ -6604,14 +6399,14 @@
 
 <!-- ══════════════ SUBSCRIPTION GUIDE PICKER ══════════════ -->
 <div class="drawer-overlay" id="pickerOverlay" onclick="closeSubPicker()"></div>
-<div class="drawer" id="subPickerDrawer">
+<div class="drawer picker-fullscreen" id="subPickerDrawer">
   <div class="drawer-head">
     <div class="drawer-head-left">
       <div class="drawer-brand-chip">
         <div class="drawer-brand-dot"></div>
         <span class="drawer-brand-name">Parallelogram</span>
       </div>
-      <span class="drawer-title" id="pickerTitle">Pro - Pick Your Guides</span>
+      <span class="drawer-title" id="pickerTitle">Select Your Guides</span>
     </div>
     <button class="drawer-close" onclick="closeSubPicker()" aria-label="Close guide picker">✕</button>
   </div>
@@ -6644,14 +6439,16 @@
   <div id="pickerResultCount" class="picker-result-count" aria-live="polite"></div>
 
   <div style="flex:1; overflow-y:auto">
-    <div id="pickerList"><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="0" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Networking</span></div><div class="picker-card-title">The 35 Networking Hacks That Actually Work</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="1" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Business Building</span></div><div class="picker-card-title">Zero to Business: Founder's Starter Guide</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="2" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Social Skills</span></div><div class="picker-card-title">The Social Mastery Blueprint</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="3" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Team Management</span></div><div class="picker-card-title">Lead Without Losing People</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="4" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Mindset</span></div><div class="picker-card-title">The Daily High-Performance System</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="5" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Networking</span></div><div class="picker-card-title">LinkedIn Growth: The 21-Day Playbook</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="6" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Academics</span></div><div class="picker-card-title">Learn Anything 3× Faster</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="7" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Lifestyle</span></div><div class="picker-card-title">Lookmaxxing: The No-BS Appearance Guide</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="8" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Social Skills</span></div><div class="picker-card-title">Build Relationships That Actually Last</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="9" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Psychology</span></div><div class="picker-card-title">Decode Human Behaviour</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="10" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Academics</span></div><div class="picker-card-title">Score Higher Without Studying More</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="11" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Creator</span></div><div class="picker-card-title">Start Your YouTube Channel from Zero</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="12" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Creator</span></div><div class="picker-card-title">AI Skills That Actually Matter in 2026</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="13" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Social Skills</span></div><div class="picker-card-title">The Art of Communicating Clearly</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="14" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Mindset</span></div><div class="picker-card-title">Stay Positive When Life Gets Hard</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="15" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Lifestyle</span></div><div class="picker-card-title">Break Free: Quit Any Habit for Good</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="16" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Lifestyle</span></div><div class="picker-card-title">Smarter Parenting in the Modern World</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="17" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Psychology</span></div><div class="picker-card-title">Think Smarter: Mental Models That Win</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="18" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Lifestyle</span></div><div class="picker-card-title">Eat Smart: Nutrition &amp; Diet Simplified</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="19" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Business</span></div><div class="picker-card-title">Money Basics: Manage It Before It Manages You</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card selected"><input type="checkbox" class="picker-check" data-idx="20" hidden="" checked=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Social Skills</span></div><div class="picker-card-title">Speak in Public Without Freezing</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="21" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Mindset</span></div><div class="picker-card-title">Own Your Time: The Anti-Busy System</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="22" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Mindset</span></div><div class="picker-card-title">Unshakeable Confidence from the Inside Out</div></div><span class="picker-check-icon">✓</span></label><label class="picker-card picker-disabled"><input type="checkbox" class="picker-check" data-idx="23" hidden="" disabled=""><div class="picker-card-body"><div class="picker-card-top"><span class="picker-cat-pill">Creator</span></div><div class="picker-card-title">Grow on Social Media Without Going Viral</div></div><span class="picker-check-icon">✓</span></label></div>
+    <div id="pickerList"></div>
   </div>
 
   <div class="picker-footer">
     <div class="picker-footer-hint" id="pickerFooterHint">Select exactly 10 guides to unlock your plan.</div>
-    <input type="text" class="picker-search-input" id="pickerName" placeholder="Your name" autocomplete="name" style="width:100%;margin-top:10px">
-    <input type="email" class="picker-search-input" id="pickerEmail" placeholder="Your email - we'll send the payment link here" autocomplete="email" style="width:100%;margin-top:8px">
-    <p id="pickerEmailErr" style="display:none;color:#E8B95A;font-size:12px;margin:6px 0 0;text-align:center">Please enter a valid email so we can send your payment link.</p>
+    <div class="picker-contact-fields" id="pickerContactFields">
+      <input type="text" class="picker-search-input" id="pickerName" placeholder="Your name" autocomplete="name" style="width:100%;margin-top:10px">
+      <input type="email" class="picker-search-input" id="pickerEmail" placeholder="Your email - we'll send the payment link here" autocomplete="email" style="width:100%;margin-top:8px">
+      <p id="pickerEmailErr" style="display:none;color:#E8B95A;font-size:12px;margin:6px 0 0;text-align:center">Please enter a valid email so we can send your payment link.</p>
+    </div>
     <button class="plan-btn pro-btn" style="width:100%;margin-top:10px" id="pickerContinueBtn" onclick="continueSubCheckout()">Continue →</button>
   </div>
 </div>
@@ -6669,12 +6466,7 @@
       </div>
       <button class="coupon-popup-cta" onclick="applyFirst20FromPopup()">Apply &amp; Browse Guides →</button>
       <button class="coupon-popup-decline" onclick="closeCouponPopup()">No thanks, I don't want to save</button>
-    </div><!-- ═══════════════════════════════════════════════════════════════
-  INDIA UPI / GOOGLE PAY PATCH for PARALLELOGRAM
-  HOW TO INSTALL: paste this whole <script> block in your real
-  index.html, just BEFORE the closing </body> tag. Nothing else to edit.
-  Then change UPI_ID below to your own UPI ID.
-═══════════════════════════════════════════════════════════════ -->
+    </div>
 <script>
 (function () {
   /* Runs only inside the real site (needs the checkout drawer) */
