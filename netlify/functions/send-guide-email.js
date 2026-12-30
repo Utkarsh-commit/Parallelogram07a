@@ -37,9 +37,22 @@ exports.handler = async (event) => {
     };
   }
 
-  const { name, email, total, titles, isFree } = order;
+  // SECURITY: this endpoint is public, so never trust the browser about WHAT
+  // to send. The website only uses it for the free guide. Only a trusted
+  // server-side caller (one that knows GUIDE_FETCH_KEY) may ask for other
+  // titles. Everyone else always gets the free guide, whatever they post.
+  const FREE_TITLE = 'Think Smarter: Mental Models That Win';
+  const internalKey = process.env.GUIDE_FETCH_KEY;
+  const isTrustedCaller = !!internalKey &&
+    (event.headers['x-internal-key'] || event.headers['X-Internal-Key']) === internalKey;
 
-  if (!email || !Array.isArray(titles) || titles.length === 0) {
+  const name = typeof order.name === 'string' ? order.name.slice(0, 100) : '';
+  const email = typeof order.email === 'string' ? order.email : '';
+  const titles = isTrustedCaller ? order.titles : [FREE_TITLE];
+  const total = isTrustedCaller ? order.total : 0;
+  const isFree = isTrustedCaller ? order.isFree : true;
+
+  if (!email || !email.includes('@') || !Array.isArray(titles) || titles.length === 0) {
     return {
       statusCode: 400,
       headers,

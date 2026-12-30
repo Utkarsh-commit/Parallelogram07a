@@ -85,7 +85,13 @@ async function sendGuideEmail({ name, email, titles, total, isFree, siteOrigin, 
         const file = GUIDE_FILES[title];
         const url = siteOrigin + '/' + file;
         log('fetching guide file:', url);
-        const res = await fetch(url);
+        // Paid guide files are blocked from the public by an edge function
+        // (netlify/edge-functions/protect-guides.js). This secret header is
+        // the only way in, so only this server-side code can fetch them.
+        const fetchHeaders = process.env.GUIDE_FETCH_KEY
+          ? { 'x-guide-key': process.env.GUIDE_FETCH_KEY }
+          : {};
+        const res = await fetch(url, { headers: fetchHeaders });
         log('fetch result for', file, '-> status', res.status);
         if (!res.ok) throw new Error('Could not fetch ' + file + ' (status ' + res.status + ')');
         const buf = Buffer.from(await res.arrayBuffer());
