@@ -1659,6 +1659,19 @@
       50%  { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
+    /* Free-guide card cover */
+    .free-cover { flex: 0 0 auto; display: flex; justify-content: center; perspective: 800px; }
+    .free-cover img {
+      display: block; width: 118px; height: auto; aspect-ratio: 2 / 3;
+      border-radius: 3px 8px 8px 3px; object-fit: cover;
+      transform: rotateY(-12deg); transform-origin: left center;
+      transition: transform .35s ease;
+      box-shadow: -3px 4px 0 rgba(0,0,0,.35), 10px 16px 30px rgba(0,0,0,.55), 0 0 28px rgba(200,150,62,.16);
+      border: 1px solid rgba(200,150,62,.28);
+    }
+    .free-card:hover .free-cover img { transform: rotateY(-3deg) translateY(-2px); }
+    @media(max-width:600px) { .free-cover { flex-basis: 100%; } .free-cover img { width: 132px; } }
+    @media (prefers-reduced-motion: reduce) { .free-cover img { transition: none; } }
     .free-card-inner { padding: 40px 40px 36px; }
     @media(max-width:600px) { .free-card-inner { padding: 28px 20px 24px; } }
 
@@ -2610,6 +2623,8 @@
       <div class="free-card-inner" style="padding:28px 32px">
 
         <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap">
+          <!-- Cover (hides itself if the image file is missing) -->
+          <div class="free-cover"><img src="cover-think-smarter.webp" alt="Think Smarter: Mental Models That Win cover" width="440" height="660" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>
           <!-- Left: badge + info -->
           <div style="flex:1; min-width:200px">
             <div class="free-badge-wrap" style="margin-bottom:10px">
